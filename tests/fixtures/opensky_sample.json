@@ -1,0 +1,6 @@
+{"time": 1794790800, "states": [
+ ["896180", "UAE71   ", "United Arab Emirates", 1794790795, 1794790799, 55.3172, 25.1012, 1203.96, false, 112.4, 302.1, -5.2, null, 1250.0, "1000", false, 0],
+ ["896180", "UAE71   ", "United Arab Emirates", 1794790795, 1794790799, 55.3172, 25.1012, 1203.96, false, 112.4, 302.1, -5.2, null, 1250.0, "1000", false, 0],
+ ["710105", "SVA1023 ", "Saudi Arabia", null, 1794790790, null, null, null, true, 0.0, null, null, null, null, null, false, 0],
+ ["XYZ", "BAD", "Nowhere", null, 1794790790, 10.0, 95.0, null, false, null, null, null, null, null, null, false, 0]
+]}

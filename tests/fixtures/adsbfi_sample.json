@@ -1,0 +1,53 @@
+{
+ "ac": [
+  {
+   "hex": "800734",
+   "flight": "AIC93M  ",
+   "lat": 25.572634,
+   "lon": 53.573689,
+   "alt_baro": 39975,
+   "gs": 441.4,
+   "baro_rate": 32,
+   "r": "VT-ANN",
+   "t": "B788"
+  },
+  {
+   "hex": "70c125",
+   "flight": "OMA117  ",
+   "lat": 25.218658,
+   "lon": 53.77833,
+   "alt_baro": 35975,
+   "gs": 455.6,
+   "baro_rate": -160,
+   "r": "A4O-SL",
+   "t": "B789"
+  },
+  {
+   "hex": "896e75",
+   "lat": 24.440002,
+   "lon": 54.634768,
+   "alt_baro": "ground",
+   "r": "GND",
+   "t": "GND"
+  },
+  {
+   "hex": "~2a4f10",
+   "flight": "TISB1   ",
+   "lat": 25.1,
+   "lon": 55.2,
+   "alt_baro": 3000,
+   "gs": 180.0
+  },
+  {
+   "hex": "89abcd",
+   "flight": "BAD1    ",
+   "lat": 25.2,
+   "lon": 55.3,
+   "alt_baro": 3000,
+   "gs": 950.0
+  }
+ ],
+ "msg": "No error",
+ "now": 1795174882000,
+ "total": 5
+}
