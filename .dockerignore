@@ -1,0 +1,8 @@
+.env
+# keep only the raw static files from data/ (bus JSON files stay out of the image)
+data/*
+!data/raw
+docs/
+__pycache__/
+*.pyc
+.git/

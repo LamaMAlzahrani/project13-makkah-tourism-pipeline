@@ -1,0 +1,8 @@
+# Exact versions the pipeline was tested with
+requests==2.34.2
+pandas==3.0.5
+numpy==2.5.3
+openpyxl==3.1.5
+hijridate==2.6.0
+psycopg[binary]==3.3.9
+websockets==17.4

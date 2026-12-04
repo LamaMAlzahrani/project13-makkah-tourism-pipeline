@@ -1,0 +1,186 @@
+# Project 13 - Makkah Tourism Flows pipeline
+#
+#   docker compose up -d --build     start everything (first time: builds the image)
+#   docker compose ps                status of every container
+#   docker compose logs -f bus_collector     follow one service's output
+#   docker compose down              stop everything (data is kept)
+#   docker compose down -v           stop and DELETE the database volume
+#
+# Secrets and settings come from the .env file next to this one.
+
+x-app: &app
+  build: .
+  image: p13-pipeline
+  volumes:
+    - ./:/app                       # code and data folder shared with the host
+  environment: &app-env
+    DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    CONTACT_EMAIL: ${CONTACT_EMAIL}
+    TZ: UTC
+  depends_on:
+    db:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  # ---------------------------------------------------------------- storage
+  db:
+    image: postgres:16
+    container_name: p13_db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TZ: UTC
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro   # runs only on the very first start
+      - ./db/transform:/transform:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # ------------------------------------------------------------ one-off setup
+  calendar_setup:                   # fills the Hijri columns of dim_date, then exits
+    <<: *app
+    container_name: p13_calendar_setup
+    command: python etl/fill_hijri_calendar.py
+    restart: "no"
+
+  # ------------------------------------------------------------- live sources
+  bus_collector:                    # Makkah Bus ETA every 15 minutes -> files + Bronze + Silver
+    <<: *app
+    container_name: p13_bus_collector
+    environment:
+      <<: *app-env
+      MAKKAH_BUS_API_KEY: ${MAKKAH_BUS_API_KEY}
+    command: python collectors/bus_eta_collector.py
+
+  opensky_collector:                # OpenSky aircraft states every 15 min (Western KSA + control box)
+    <<: *app
+    container_name: p13_opensky_collector
+    environment:
+      <<: *app-env
+      OPENSKY_CLIENT_ID: ${OPENSKY_CLIENT_ID:-}
+      OPENSKY_CLIENT_SECRET: ${OPENSKY_CLIENT_SECRET:-}
+    command: python collectors/opensky_collector.py
+
+  adsbfi_collector:                 # adsb.fi aircraft every 15 min (Jeddah + Dubai control), 2nd ADS-B network
+    <<: *app
+    container_name: p13_adsbfi_collector
+    command: python collectors/adsbfi_collector.py
+
+  wiki_collector:                   # Wikimedia Pageviews once a day -> Bronze + Silver
+    <<: *app
+    container_name: p13_wiki_collector
+    command: python etl/wiki_pageviews.py --loop
+
+  # ------------------------------------------- static files as a live stream
+  static_stream:                    # WebSocket producer: Umrah files, one record at a time
+    <<: *app
+    container_name: p13_static_stream
+    environment:
+      <<: *app-env
+      STREAM_INTERVAL_SECONDS: ${STREAM_INTERVAL_SECONDS:-5}
+    command: python streaming/umrah_ws_producer.py
+    volumes: []                     # no host folder: it streams the copy packaged in the image
+    ports:
+      - "8765:8765"
+    depends_on: []
+
+  static_consumer:                  # WebSocket consumer -> Bronze + Silver
+    <<: *app
+    container_name: p13_static_consumer
+    environment:
+      <<: *app-env
+      WS_URL: ws://static_stream:8765
+      REPEAT_HOURS: ${STREAM_REPEAT_HOURS:-24}
+    command: python streaming/umrah_ws_consumer.py
+    depends_on:
+      db:
+        condition: service_healthy
+      static_stream:
+        condition: service_started
+
+  # ------------------------------------------------------------ data quality
+  quality_checks:                   # 17 data quality checks every hour -> ops.quality_check_result
+    <<: *app
+    container_name: p13_quality_checks
+    command: python quality/run_checks.py --loop
+
+  # ---------------------------------------------------------------- dashboard
+  metabase:                         # BI tool, open http://localhost:3001
+    image: metabase/metabase:${METABASE_VERSION:-v0.64.6}
+    container_name: p13_metabase
+    environment:
+      MB_DB_FILE: /metabase-data/metabase.db     # Metabase's own settings, kept in a volume
+      JAVA_OPTS: -Xmx1g
+      JAVA_TIMEZONE: UTC
+    ports:
+      - "3001:3000"                 # 3001 on the host, so it never clashes with port 3000
+    volumes:
+      - metabase-data:/metabase-data
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  metabase_setup:                   # builds the dashboard through the Metabase API, then exits
+    <<: *app
+    container_name: p13_metabase_setup
+    environment:
+      MB_URL: http://metabase:3000
+      MB_ADMIN_EMAIL: ${MB_ADMIN_EMAIL}
+      MB_ADMIN_PASSWORD: ${MB_ADMIN_PASSWORD}
+      MB_DB_READER_PASSWORD: ${MB_DB_READER_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    command: python dashboard/setup_metabase.py
+    depends_on:
+      db:
+        condition: service_healthy
+      metabase:
+        condition: service_started
+    restart: "no"
+
+  # ------------------------------------------- tools (run on demand, not with "up")
+  tests:                            # docker compose run --rm tests
+    <<: *app
+    container_name: p13_tests
+    command: python -m pytest
+    restart: "no"
+    depends_on: []
+    profiles: ["tools"]
+
+  backup:                           # docker compose run --rm backup   -> backups/p13_<UTC time>.dump
+    image: postgres:16
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./backups:/backups
+    entrypoint: ["sh", "-c", "f=/backups/p13_$$(date -u +%Y%m%d_%H%M%S).dump && pg_dump -h db -U ${POSTGRES_USER} -d ${POSTGRES_DB} -Fc -f $$f && ls -lh $$f"]
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles: ["tools"]
+
+  restore:                          # docker compose run --rm -e FILE=p13_xxx.dump restore
+    image: postgres:16
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./backups:/backups
+    entrypoint: ["sh", "-c", "test -n \"$$FILE\" || { echo 'set FILE=<name of a file in backups/>'; exit 1; }; pg_restore -h db -U ${POSTGRES_USER} -d ${POSTGRES_DB} --clean --if-exists --no-owner /backups/$$FILE && echo restored $$FILE"]
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles: ["tools"]
+
+volumes:
+  pgdata:
+  metabase-data:

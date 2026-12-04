@@ -1,0 +1,10 @@
+# secrets
+.env
+# local data that grows every 15 minutes, derived outputs and backups
+data/bronze/
+data/clean/
+backups/
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/

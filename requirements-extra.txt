@@ -1,0 +1,4 @@
+# Added after the first build, in a separate image layer so the first (slow)
+# download of requirements.txt is reused from the build cache.
+pydantic==2.13.5
+pytest==9.1.1
