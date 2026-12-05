@@ -1,0 +1,149 @@
+erDiagram
+    dim_city ||--o{ dim_airport : "located in"
+    dim_city ||--o{ dim_stop : "located in"
+    dim_airport |o--o{ fact_official_stat : "mapped to"
+
+    dim_route ||--o{ fact_bus_stop_time : "served by"
+    dim_stop ||--o{ fact_bus_stop_time : "at stop"
+    dim_date ||--o{ fact_bus_stop_time : "service date"
+
+    dim_wiki_article ||--o{ fact_wiki_pageviews_daily : "viewed"
+    dim_date ||--o{ fact_wiki_pageviews_daily : "on date"
+
+    dim_date ||--o{ fact_opensky_snapshot : "on date"
+    fact_opensky_snapshot ||--o{ fact_aircraft_state : "contains"
+
+    ingestion_run ||--o{ raw_api_response : "produced"
+    ingestion_run ||--o{ rejected_record : "refused in run"
+    raw_api_response ||--o{ rejected_record : "element refused"
+
+    dim_date {
+        date date_key PK
+        smallint year
+        smallint month
+        smallint iso_weekday
+        boolean is_weekend_ksa
+        smallint hijri_year
+        smallint hijri_month
+        smallint hijri_day
+    }
+    dim_city {
+        smallint city_id PK
+        text name_en
+        text name_ar
+        numeric latitude
+        numeric longitude
+    }
+    dim_airport {
+        char airport_code PK
+        text name_en
+        smallint city_id FK
+    }
+    dim_route {
+        text route_id PK
+        text short_name
+        text headsign
+        smallint assumed_vehicle_capacity "85 regular, 125 articulated"
+    }
+    dim_stop {
+        text stop_id PK
+        text stop_code
+        text name_ar
+        numeric latitude
+        numeric longitude
+        smallint city_id FK
+    }
+    dim_wiki_article {
+        int article_id PK
+        text project
+        char language
+        text topic
+        text requested_title
+        text canonical_title
+    }
+    fact_bus_stop_time {
+        text trip_id PK
+        text stop_id PK,FK
+        smallint stop_index PK
+        date service_date PK,FK
+        text route_id FK
+        text direction
+        timestamptz scheduled_departure
+        timestamptz realtime_departure
+        boolean is_realtime
+        int delay_seconds
+    }
+    fact_wiki_pageviews_daily {
+        int article_id PK,FK
+        date view_date PK,FK
+        int views "direct + via redirects"
+        int views_direct
+        int views_via_redirects
+        boolean is_zero_filled
+    }
+    fact_opensky_snapshot {
+        bigint snapshot_id PK "optional: OpenSky coverage log"
+        text bbox_name
+        timestamptz snapshot_time
+        date snapshot_date FK
+        int aircraft_count
+        int credits_remaining
+    }
+    fact_aircraft_state {
+        bigint snapshot_id PK,FK
+        char icao24 PK
+        text callsign
+        numeric latitude
+        numeric longitude
+        boolean on_ground
+    }
+    fact_official_stat {
+        bigint stat_id PK
+        text source_dataset
+        date period_start "Gregorian (Umm al-Qura)"
+        date period_end
+        text period_type "hijri_month"
+        smallint hijri_year
+        smallint hijri_month
+        text entity_name
+        char airport_code FK
+        text measure
+        numeric value
+        text_array quality_flags
+        text source_file
+    }
+    ingestion_run {
+        bigint run_id PK
+        text source
+        timestamptz started_at
+        text status
+        int requests_made
+        int rows_upserted
+    }
+    raw_api_response {
+        bigint response_id PK
+        bigint run_id FK
+        text source
+        int http_status
+        jsonb payload
+        timestamptz validated_at "set after schema check"
+    }
+    rejected_record {
+        bigint rejected_id PK
+        bigint run_id FK
+        bigint response_id FK
+        text source
+        text item_key
+        text error "validation message"
+        jsonb raw
+    }
+    quality_check_result {
+        bigint result_id PK
+        timestamptz run_at
+        text check_name
+        text layer
+        text severity "error / warning"
+        boolean passed
+        numeric observed
+        text threshold
+    }
