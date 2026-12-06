@@ -1,0 +1,102 @@
+{
+ "Makkah Bus:7B_4921_2_3:1:01": [
+  {
+   "stopId": "Makkah Bus:7-77",
+   "stopIndex": 0,
+   "stopCount": 3,
+   "tripId": "Makkah Bus:1924805",
+   "scheduledArrival": "2026-11-10T09:48:00+0000",
+   "scheduledDeparture": "2026-11-10T09:48:00+0000",
+   "realtimeArrival": "2026-11-10T09:48:00+0000",
+   "realtimeDeparture": "2026-11-10T09:48:00+0000",
+   "realtime": false,
+   "headSign": "قطار الحرمين - أبراج الساعة",
+   "routeId": "Makkah Bus:7B_4921_2_3",
+   "patternId": "Makkah Bus:7B_4921_2_3:1:01",
+   "dropOffType": "REGULAR",
+   "pickUpType": "REGULAR"
+  },
+  {
+   "stopId": "Makkah Bus:7-77",
+   "stopIndex": 0,
+   "stopCount": 3,
+   "tripId": "Makkah Bus:1924807",
+   "scheduledArrival": "2026-11-10T10:08:00+0000",
+   "scheduledDeparture": "2026-11-10T10:08:00+0000",
+   "realtimeArrival": "2026-11-10T10:08:00+0000",
+   "realtimeDeparture": "2026-11-10T10:08:00+0000",
+   "realtime": false,
+   "headSign": "قطار الحرمين - أبراج الساعة",
+   "routeId": "Makkah Bus:7B_4921_2_3",
+   "patternId": "Makkah Bus:7B_4921_2_3:1:01",
+   "dropOffType": "REGULAR",
+   "pickUpType": "REGULAR"
+  },
+  {
+   "stopId": "Makkah Bus:7-77",
+   "stopIndex": 2,
+   "stopCount": 3,
+   "tripId": "Makkah Bus:1924801",
+   "scheduledArrival": "2026-11-10T09:56:00+0000",
+   "scheduledDeparture": "2026-11-10T09:56:00+0000",
+   "realtimeArrival": "2026-11-10T09:50:05+0000",
+   "realtimeDeparture": "2026-11-10T09:50:35+0000",
+   "realtime": true,
+   "headSign": "قطار الحرمين - أبراج الساعة",
+   "routeId": "Makkah Bus:7B_4921_2_3",
+   "patternId": "Makkah Bus:7B_4921_2_3:1:01",
+   "dropOffType": "REGULAR",
+   "pickUpType": "REGULAR"
+  }
+ ],
+ "Makkah Bus:7A_4149_2_3:1:01": [
+  {
+   "stopId": "Makkah Bus:7-77",
+   "stopIndex": 0,
+   "stopCount": 4,
+   "tripId": "Makkah Bus:1924949",
+   "scheduledArrival": "2026-11-10T09:48:00+0000",
+   "scheduledDeparture": "2026-11-10T09:48:00+0000",
+   "realtimeArrival": "2026-11-10T09:48:00+0000",
+   "realtimeDeparture": "2026-11-10T09:48:00+0000",
+   "realtime": false,
+   "headSign": "قطار الحرمين - الشبيكة",
+   "routeId": "Makkah Bus:7A_4149_2_3",
+   "patternId": "Makkah Bus:7A_4149_2_3:1:01",
+   "dropOffType": "REGULAR",
+   "pickUpType": "REGULAR"
+  },
+  {
+   "stopId": "Makkah Bus:7-77",
+   "stopIndex": 0,
+   "stopCount": 4,
+   "tripId": "Makkah Bus:1924806",
+   "scheduledArrival": "2026-11-10T09:58:00+0000",
+   "scheduledDeparture": "2026-11-10T09:58:00+0000",
+   "realtimeArrival": "2026-11-10T09:58:00+0000",
+   "realtimeDeparture": "2026-11-10T09:58:00+0000",
+   "realtime": false,
+   "headSign": "قطار الحرمين - الشبيكة",
+   "routeId": "Makkah Bus:7A_4149_2_3",
+   "patternId": "Makkah Bus:7A_4149_2_3:1:01",
+   "dropOffType": "REGULAR",
+   "pickUpType": "REGULAR"
+  },
+  {
+   "stopId": "Makkah Bus:7-77",
+   "stopIndex": 3,
+   "stopCount": 4,
+   "tripId": "Makkah Bus:1924802",
+   "scheduledArrival": "2026-11-10T09:53:00+0000",
+   "scheduledDeparture": "2026-11-10T09:53:00+0000",
+   "realtimeArrival": "2026-11-10T09:51:04+0000",
+   "realtimeDeparture": "2026-11-10T09:51:34+0000",
+   "realtime": true,
+   "headSign": "قطار الحرمين - الشبيكة",
+   "routeId": "Makkah Bus:7A_4149_2_3",
+   "patternId": "Makkah Bus:7A_4149_2_3:1:01",
+   "dropOffType": "REGULAR",
+   "pickUpType": "REGULAR"
+  }
+ ]
+}
